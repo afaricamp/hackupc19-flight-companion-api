@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 final class RecordGameTest extends TestCase
@@ -149,7 +150,7 @@ final class RecordGameTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $payload
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @return TestResponse<Response>
      */
     private function recordGame(array $payload): TestResponse
     {
