@@ -1,0 +1,33 @@
+name: Set up the app
+description: Installs PHP with the extensions the app needs and the Composer dependencies, with a cache.
+
+inputs:
+  php-version:
+    description: PHP version to install.
+    required: false
+    default: '8.3'
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: ${{ inputs.php-version }}
+        extensions: mbstring, pdo_sqlite, pdo_mysql, pdo_pgsql
+        coverage: none
+        tools: composer:v2
+
+    - name: Get the Composer cache directory
+      id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: composer-${{ runner.os }}-${{ inputs.php-version }}-${{ hashFiles('composer.json', 'composer.lock') }}
+        restore-keys: composer-${{ runner.os }}-${{ inputs.php-version }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: composer install --no-interaction --no-progress --prefer-dist
