@@ -149,6 +149,7 @@ final class RecordGameTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
      */
     private function recordGame(array $payload): TestResponse
     {
