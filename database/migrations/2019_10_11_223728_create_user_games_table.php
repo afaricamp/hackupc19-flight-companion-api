@@ -1,40 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Database\Migrations\Migration;
+declare(strict_types=1);
 
-class CreateUserGamesTable extends Migration
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
+    public function up(): void
     {
-        Schema::disableForeignKeyConstraints();
         Schema::create('user_games', function (Blueprint $table) {
-            $table->increments('id');
-            $table->bigInteger('user_id')->unsigned();
-            $table->bigInteger('flight_id')->unsigned();
-            $table->bigInteger('score')->default(0);
-            $table->float('multiplier')->default(0);
+            $table->id();
+            $table->foreignId('user_id')->constrained();
+            $table->foreignId('flight_id')->constrained();
+            $table->double('score')->default(0);
+            $table->double('multiplier')->default(0);
             $table->timestamps();
 
-            $table->foreign('user_id')->references('id')->on('users');
-            $table->foreign('flight_id')->references('id')->on('flights');
+            // Serves the passenger ranking (by flight) and a player's best games (by flight and user).
+            $table->index(['flight_id', 'user_id', 'score']);
         });
-        Schema::enableForeignKeyConstraints();
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('user_games');
     }
-}
+};
