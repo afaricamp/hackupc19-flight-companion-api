@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 9
+    # config/ is left out: its files cast env() values, which are mixed by design.
+    paths:
+        - app
+        - database
+        - routes
+        - tests

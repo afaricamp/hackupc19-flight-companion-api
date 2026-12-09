@@ -1,21 +1,29 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\GameController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\RankingController;
+use App\Http\Middleware\AuthenticateBoardingPass;
+use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+Route::prefix('v2')->name('api.v2.')->group(function () {
+    Route::post('login', LoginController::class)
+        ->middleware('throttle:login')
+        ->name('login');
 
-Route::post('login', 'GameController@login')->name('api.game.login');
-Route::post('top5', 'GameController@top5')->name('api.game.top5');
-Route::post('endgame', 'GameController@endgame')->name('api.game.endgame');
-Route::post('flightscores', 'GameController@flightScores')->name('api.game.flight.scores');
-Route::post('airportscores', 'GameController@airportScores')->name('api.game.airport.scores');
+    Route::post('games', [GameController::class, 'store'])
+        ->middleware(AuthenticateBoardingPass::class)
+        ->name('games.store');
 
+    Route::get('flights/{flight}/users/{user}/games', [GameController::class, 'index'])
+        ->whereNumber(['flight', 'user'])
+        ->name('flights.users.games');
+
+    Route::get('flights/{flight}/ranking', [RankingController::class, 'flight'])
+        ->whereNumber('flight')
+        ->name('flights.ranking');
+
+    Route::get('airports/{airport}/ranking', [RankingController::class, 'airport'])
+        ->whereNumber('airport')
+        ->name('airports.ranking');
+});
